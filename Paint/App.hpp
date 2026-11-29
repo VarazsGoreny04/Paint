@@ -63,11 +63,22 @@ protected:
 	Camera camera;
 	float elapsedTimeInSec = 0.0f;
 
-	glm::vec2 mousePosition = glm::vec2(0.f, 0.f);
-	SceneObject* marker = new Circle(glm::scale(glm::vec3(0.03f, 0.03f, 1.f)), glm::vec3(1, 0, 0));
+	// Mine
 
-	int nextImageSize = 2;
-	int imageSize = 2;
+	bool mouseDown = false;
+
+	glm::vec2 mousePosition = glm::vec2(0.f, 0.f);
+	glm::vec2 prevMousePosition = glm::vec2(0.f, 0.f);
+
+	SceneObject* brush = new Circle(glm::identity<glm::mat4>(), glm::vec3(1, 0, 0));
+	float brushSize = 0.1f;
+	glm::vec3 brushColor = glm::vec3(0.f, 0.f, 0.f);
+
+	int imageSize = 10;
+	int nextImageSize = 10;
+
+	const glm::u64vec4 CalculateBoundingBox() const;
+	void DrawLine();
 
 	// Shader
 

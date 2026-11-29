@@ -17,6 +17,8 @@ protected:
 	glm::mat4 transform;
 	glm::vec3 color;
 
+	glm::vec2 position;
+
 	inline static glm::vec2 ReverseTransform(glm::vec2& point, glm::mat4& transform) { return glm::inverse(transform) * glm::vec4(point, 0.f, 0.f); }
 
 	static void DrawObject(const OGLObject& obj, const glm::mat4& world) {
@@ -26,19 +28,35 @@ protected:
 		glDrawElements(GL_TRIANGLES, obj.count, GL_UNSIGNED_INT, nullptr);
 	}
 
+	static glm::vec2 GetXYPosition(glm::mat4& transform)
+	{
+		const float* source = static_cast<const float*>(glm::value_ptr(transform));
+		const int lastRow = static_cast<const int>(transform.length() * (transform.length() - 1));
+
+		return glm::vec2(source[lastRow], source[lastRow + 1]);
+	}
+
 public:
 	SceneObject(MeshObject<Vertex>& mesh, glm::mat4& transform, glm::vec3& color)
 	{
 		this->oglObject = CreateGLObjectFromMesh(mesh, VertexAttribList);
 		this->transform = transform;
 		this->color = color;
+
+		this->position = GetXYPosition(this->transform);
 	}
 
 	virtual ~SceneObject() = default;
 
 	inline glm::mat4 GetTransform() const { return this->transform; }
 
-	inline void SetTransform(const glm::mat4 transform) { this->transform = transform; }
+	inline void SetTransform(const glm::mat4 transform)
+	{
+		this->transform = transform;
+		this->position = GetXYPosition(this->transform);
+	}
+
+	inline glm::vec2 GetPosition() const { return this->position; }
 
 	inline glm::vec3 GetColor() const { return this->color; }
 

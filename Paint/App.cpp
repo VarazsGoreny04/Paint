@@ -79,7 +79,7 @@ void App::InitObjects()
 				new Square(
 					glm::translate(glm::vec3((static_cast<float>(x) - offset), (static_cast<float>(y) - offset), 0.f) * 2.f / sizeF) *
 					glm::scale(glm::vec3(scale, scale, 1.f)),
-					glm::vec3(static_cast<float>((y + x) % 2))
+					glm::vec3(1.f/*static_cast<float>((y + x) % 2)*/)
 				)
 			);
 		}
@@ -147,7 +147,7 @@ void App::Render()
 		InitObjects();
 	}
 
-	SceneObject::Render(programID, marker, glm::translate(glm::vec3(mousePosition, 0.f)));
+	SceneObject::Render(programID, brush, glm::translate(glm::vec3(mousePosition, 0.f)) * glm::scale(glm::vec3(brushSize, brushSize, 1.f)));
 
 	for (const SceneObject* object : objects)
 		SceneObject::Render(programID, object);
@@ -164,15 +164,73 @@ void App::RenderGUI()
 {
 	if (ImGui::Begin("Variables"))
 	{
-		ImGui::SliderInt("Side length", &nextImageSize, 1, 50);
+		ImGui::SliderInt("Side length", &nextImageSize, 1, 100);
+		ImGui::SliderFloat("Brush size", &brushSize, 0.05f, 1.f);
+		ImGui::ColorEdit3("Color picker", &brushColor.x);
 	}
 	ImGui::End();
+}
+
+const glm::u64vec4 App::CalculateBoundingBox() const
+{
+	const float sizeF = static_cast<float>(imageSize);
+	const float offset = (sizeF - 1.f) / sizeF;
+
+	glm::vec4 indices = glm::vec4(offset);
+
+	indices += mousePosition.x > prevMousePosition.x ?
+		glm::vec4(prevMousePosition.x, mousePosition.x, 0.f, 0.f) :
+		glm::vec4(mousePosition.x, prevMousePosition.x, 0.f, 0.f);
+
+	indices += mousePosition.y > prevMousePosition.y ?
+		glm::vec4(0.f, 0.f, prevMousePosition.y, mousePosition.y) :
+		glm::vec4(0.f, 0.f, mousePosition.y, prevMousePosition.y);
+
+	indices = (indices + brushSize * glm::vec4(-1.f, 1.f, -1.f, 1.f)) / 2.f * sizeF + glm::vec4(1.f);
+
+	return glm::u64vec4(
+		std::clamp(static_cast<int>(indices.x), 0, imageSize),
+		std::clamp(static_cast<int>(indices.y), 0, imageSize),
+		std::clamp(static_cast<int>(indices.z), 0, imageSize),
+		std::clamp(static_cast<int>(indices.w), 0, imageSize)
+	);
+}
+
+void App::DrawLine()
+{
+	glm::u64vec4 box = CalculateBoundingBox();
+
+	for (size_t y = box.z; y < box.w; ++y)
+	{
+		for (size_t x = box.x; x < box.y; ++x)
+		{
+			SceneObject* object = objects[y * imageSize + x];
+
+			const float distance = glm::distance(object->GetPosition(), mousePosition);
+
+			if (distance <= brushSize)
+			{
+				const float strength = 1.f - (distance / (brushSize * 2.f));
+
+				object->SetColor(brushColor, strength);
+			}
+		}
+	}
 }
 
 void App::KeyboardDown(const SDL_KeyboardEvent& key)
 {
 	if (key.repeat == 0)
 	{
+		if (key.keysym.sym == SDLK_s)
+		{
+			std::vector<std::shared_ptr<glm::vec3>> data;
+
+			for (SceneObject* object : objects)
+				data.push_back(std::make_unique<glm::vec3>(object->GetColor()));
+
+			ImageHandler::SaveBMP("image.bmp", data);
+		}
 		if (key.keysym.sym == SDLK_F5 && key.keysym.mod & KMOD_CTRL)
 		{
 			CleanShaders();
@@ -198,21 +256,21 @@ void App::KeyboardUp(const SDL_KeyboardEvent& key)
 void App::MouseMove(const SDL_MouseMotionEvent& mouse)
 {
 	mousePosition = camera.PositionToCenter(windowSize, glm::vec2(mouse.x, mouse.y));
+
+	if (mouseDown)
+		DrawLine();
+
+	prevMousePosition = mousePosition;
 }
 
 void App::MouseDown(const SDL_MouseButtonEvent& mouse)
 {
-	std::vector<std::shared_ptr<glm::vec3>> data;
-
-	for (SceneObject* object : objects)
-		data.push_back(std::make_unique<glm::vec3>(object->GetColor()));
-
-	ImageHandler::SaveBMP("image.bmp", data);
+	mouseDown = true;
 }
 
 void App::MouseUp(const SDL_MouseButtonEvent& mouse)
 {
-
+	mouseDown = false;
 }
 
 void App::MouseWheel(const SDL_MouseWheelEvent& wheel)
