@@ -5,8 +5,9 @@
 #include <imgui.h>
 #include "App.hpp"
 #include "SceneObject.hpp"
-#include "Square.hpp"
 #include "Circle.hpp"
+#include "Square.hpp"
+#include "Canvas.hpp"
 #include "ImageHandler.hpp"
 
 App::App() {}
@@ -65,25 +66,8 @@ void App::InitObjects()
 {
 	objects.clear();
 
-	const size_t size = imageSize;
-
-	const float sizeF = static_cast<float>(size);
-	const float offset = (sizeF - 1.f) / 2.f;
-	const float scale = 2.f / sizeF;
-
-	for (size_t y = 0; y < size; ++y)
-	{
-		for (size_t x = 0; x < size; ++x)
-		{
-			objects.push_back(
-				new Square(
-					glm::translate(glm::vec3((static_cast<float>(x) - offset), (static_cast<float>(y) - offset), 0.f) * 2.f / sizeF) *
-					glm::scale(glm::vec3(scale, scale, 1.f)),
-					glm::vec3(1.f/*static_cast<float>((y + x) % 2)*/)
-				)
-			);
-		}
-	}
+	canvas = new Canvas(/*glm::scale(glm::vec3(0.5f, 0.5f, 1.f))*/ glm::identity<glm::mat4>(), imageSize, imageSize, glm::vec3(1.f));
+	objects.push_back(canvas);
 }
 
 void App::CleanObjects()
@@ -147,10 +131,10 @@ void App::Render()
 		InitObjects();
 	}
 
-	SceneObject::Render(programID, brush, glm::translate(glm::vec3(mousePosition, 0.f)) * glm::scale(glm::vec3(brushSize, brushSize, 1.f)));
+	brush->Render(programID, glm::translate(glm::vec3(mousePosition, 0.f)) * glm::scale(glm::vec3(brushSize, brushSize, 1.f)));
 
 	for (const SceneObject* object : objects)
-		SceneObject::Render(programID, object);
+		object->Render(programID);
 
 	glBindTextureUnit(0, 0);
 	glBindSampler(0, 0);
@@ -169,55 +153,6 @@ void App::RenderGUI()
 		ImGui::ColorEdit3("Color picker", &brushColor.x);
 	}
 	ImGui::End();
-}
-
-const glm::u64vec4 App::CalculateBoundingBox() const
-{
-	const float sizeF = static_cast<float>(imageSize);
-	const float offset = (sizeF - 1.f) / sizeF;
-
-	glm::vec4 indices = glm::vec4(offset);
-
-	indices += mousePosition.x > prevMousePosition.x ?
-		glm::vec4(prevMousePosition.x, mousePosition.x, 0.f, 0.f) :
-		glm::vec4(mousePosition.x, prevMousePosition.x, 0.f, 0.f);
-
-	indices += mousePosition.y > prevMousePosition.y ?
-		glm::vec4(0.f, 0.f, prevMousePosition.y, mousePosition.y) :
-		glm::vec4(0.f, 0.f, mousePosition.y, prevMousePosition.y);
-
-	indices = (indices + brushSize * glm::vec4(-1.f, 1.f, -1.f, 1.f)) / 2.f * sizeF + glm::vec4(1.f);
-
-	return glm::clamp(glm::u64vec4(indices), glm::u64vec4(0), glm::u64vec4(imageSize));
-}
-
-inline glm::vec2 App::ProjectPointToLine(const glm::vec2& lineOrigin, const glm::vec2& lineDirection, const glm::vec2& point) const
-{
-	const glm::vec2 normalizedDirection = glm::normalize(lineDirection);
-	const glm::vec2 pointToOrigin = lineOrigin - point;
-
-	return pointToOrigin - glm::dot(pointToOrigin, normalizedDirection) * normalizedDirection;
-}
-
-void App::DrawLine()
-{
-	glm::u64vec4 box = CalculateBoundingBox();
-
-	for (size_t y = box.z; y < box.w; ++y)
-	{
-		for (size_t x = box.x; x < box.y; ++x)
-		{
-			SceneObject* object = objects[y * imageSize + x];
-			const float distance = glm::length(ProjectPointToLine(prevMousePosition, mousePosition - prevMousePosition, object->GetPosition()));
-
-			if (distance <= brushSize)
-			{
-				const float strength = 1.f - (distance / (brushSize * 2.f));
-
-				object->SetColor(brushColor, strength);
-			}
-		}
-	}
 }
 
 void App::KeyboardDown(const SDL_KeyboardEvent& key)
@@ -261,7 +196,7 @@ void App::MouseMove(const SDL_MouseMotionEvent& mouse)
 	mousePosition = camera.PositionToCenter(windowSize, glm::vec2(mouse.x, mouse.y));
 
 	if (mouseDown)
-		DrawLine();
+		canvas->DrawLine(prevMousePosition, mousePosition, brushSize, brushColor);
 }
 
 void App::MouseDown(const SDL_MouseButtonEvent& mouse)

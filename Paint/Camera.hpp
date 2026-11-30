@@ -28,18 +28,9 @@ public:
 
 	inline glm::mat4 GetViewProj() const { return this->projMatrix; }
 
-	void SetViewProj(const float width, const float height)
+	inline void SetViewProj(const float width, const float height)
 	{
-		if (width > height)
-		{
-			this->relativeSize.x = width / height;
-			this->relativeSize.y = 1.f;
-		}
-		else
-		{
-			this->relativeSize.x = 1.f;
-			this->relativeSize.y = height / width;
-		}
+		this->relativeSize = width > height ? glm::vec2(width / height, 1.f) : glm::vec2(1.f, height / width);
 
 		this->projMatrix = glm::ortho(-this->relativeSize.x, this->relativeSize.x, this->relativeSize.y, -this->relativeSize.y, Z_NEAR, Z_FAR);
 	}

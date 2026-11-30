@@ -65,11 +65,11 @@ private:
 		glm::i32 start;	// zero
 		glm::i16 BM;	// the address start byte of the data
 
-		BITMAPFILEHEADER(size_t dataSize)
+		BITMAPFILEHEADER(size_t dataSize, size_t headerSize)
 		{
 			this->BM	= static_cast<glm::i16>(0x4D42);
 			this->zero	= 0;
-			this->start	= static_cast<glm::i32>(sizeof(BM) + sizeof(size) + sizeof(zero) + sizeof(start) + sizeof(BITMAPINFOHEADER));
+			this->start	= static_cast<glm::i32>(sizeof(BM) + sizeof(size) + sizeof(zero) + sizeof(start) + headerSize);
 			this->size	= static_cast<glm::i32>(dataSize * 2 + start);
 		}
 
@@ -137,10 +137,10 @@ public:
 			exit(1);
 		}	
 
-		BITMAPFILEHEADER bmpFH(dataSize);
-		BITMAPFILEHEADER::Write(file, bmpFH);
-
 		BITMAPINFOHEADER bmpIH(sideLength);
+		BITMAPFILEHEADER bmpFH(dataSize, bmpIH.size);
+
+		BITMAPFILEHEADER::Write(file, bmpFH);
 		BITMAPINFOHEADER::Write(file, bmpIH);
 
 		glm::i8 a = static_cast<glm::i8>(0xFF);

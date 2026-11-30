@@ -37,7 +37,7 @@ protected:
 	}
 
 public:
-	SceneObject(MeshObject<Vertex>& mesh, glm::mat4& transform, glm::vec3& color)
+	SceneObject(const MeshObject<Vertex>& mesh, const glm::mat4& transform, const glm::vec3& color)
 	{
 		this->oglObject = CreateGLObjectFromMesh(mesh, VertexAttribList);
 		this->transform = transform;
@@ -50,7 +50,7 @@ public:
 
 	inline glm::mat4 GetTransform() const { return this->transform; }
 
-	inline void SetTransform(const glm::mat4 transform)
+	inline void SetTransform(const glm::mat4& transform)
 	{
 		this->transform = transform;
 		this->position = GetXYPosition(this->transform);
@@ -64,15 +64,15 @@ public:
 
 	virtual bool IsHit(glm::vec2& point) = 0;
 
-	inline static void Render(const GLuint& programID, const SceneObject* sceneObject)
+	virtual void Render(const GLuint& programID) const
 	{
-		glProgramUniform3fv(programID, ul(programID, "color"), 1, glm::value_ptr(sceneObject->color));
-		SceneObject::DrawObject(sceneObject->oglObject, sceneObject->transform);
+		glProgramUniform3fv(programID, ul(programID, "color"), 1, glm::value_ptr(this->color));
+		SceneObject::DrawObject(this->oglObject, this->transform);
 	}
 
-	inline static void Render(const GLuint& programID, const SceneObject* sceneObject, const glm::mat4 transform)
+	virtual void Render(const GLuint& programID, const glm::mat4 transform) const
 	{
-		glProgramUniform3fv(programID, ul(programID, "color"), 1, glm::value_ptr(sceneObject->color));
-		SceneObject::DrawObject(sceneObject->oglObject, transform * sceneObject->transform);
+		glProgramUniform3fv(programID, ul(programID, "color"), 1, glm::value_ptr(this->color));
+		SceneObject::DrawObject(this->oglObject, transform * this->transform);
 	}
 };

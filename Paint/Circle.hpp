@@ -57,10 +57,10 @@ static MeshObject<Vertex> CircleMesh = {
 	}
 };
 
-class Circle : virtual public SceneObject
+class Circle : public SceneObject
 {
 public:
-	Circle(glm::mat4 transform, glm::vec3 color) : SceneObject(CircleMesh, transform, color) {};
+	Circle(const glm::mat4& transform, const glm::vec3& color) : SceneObject(CircleMesh, transform, color) {}
 
 	~Circle() override = default;
 

@@ -17,10 +17,10 @@ static MeshObject<Vertex> SquareMesh = {
 	}
 };
 
-class Square : virtual public SceneObject
+class Square : public SceneObject
 {
 public:
-	Square(glm::mat4 transform, glm::vec3 color) : SceneObject(SquareMesh, transform, color) {};
+	Square(const glm::mat4& transform, const glm::vec3& color) : SceneObject(SquareMesh, transform, color) {}
 
 	~Square() override = default;
 
