@@ -188,12 +188,15 @@ const glm::u64vec4 App::CalculateBoundingBox() const
 
 	indices = (indices + brushSize * glm::vec4(-1.f, 1.f, -1.f, 1.f)) / 2.f * sizeF + glm::vec4(1.f);
 
-	return glm::u64vec4(
-		std::clamp(static_cast<int>(indices.x), 0, imageSize),
-		std::clamp(static_cast<int>(indices.y), 0, imageSize),
-		std::clamp(static_cast<int>(indices.z), 0, imageSize),
-		std::clamp(static_cast<int>(indices.w), 0, imageSize)
-	);
+	return glm::clamp(glm::u64vec4(indices), glm::u64vec4(0), glm::u64vec4(imageSize));
+}
+
+inline glm::vec2 App::ProjectPointToLine(const glm::vec2& lineOrigin, const glm::vec2& lineDirection, const glm::vec2& point) const
+{
+	const glm::vec2 normalizedDirection = glm::normalize(lineDirection);
+	const glm::vec2 pointToOrigin = lineOrigin - point;
+
+	return pointToOrigin - glm::dot(pointToOrigin, normalizedDirection) * normalizedDirection;
 }
 
 void App::DrawLine()
@@ -205,8 +208,7 @@ void App::DrawLine()
 		for (size_t x = box.x; x < box.y; ++x)
 		{
 			SceneObject* object = objects[y * imageSize + x];
-
-			const float distance = glm::distance(object->GetPosition(), mousePosition);
+			const float distance = glm::length(ProjectPointToLine(prevMousePosition, mousePosition - prevMousePosition, object->GetPosition()));
 
 			if (distance <= brushSize)
 			{
@@ -255,12 +257,11 @@ void App::KeyboardUp(const SDL_KeyboardEvent& key)
 
 void App::MouseMove(const SDL_MouseMotionEvent& mouse)
 {
+	prevMousePosition = mousePosition;
 	mousePosition = camera.PositionToCenter(windowSize, glm::vec2(mouse.x, mouse.y));
 
 	if (mouseDown)
 		DrawLine();
-
-	prevMousePosition = mousePosition;
 }
 
 void App::MouseDown(const SDL_MouseButtonEvent& mouse)

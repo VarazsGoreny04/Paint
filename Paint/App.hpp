@@ -70,7 +70,7 @@ protected:
 	glm::vec2 mousePosition = glm::vec2(0.f, 0.f);
 	glm::vec2 prevMousePosition = glm::vec2(0.f, 0.f);
 
-	SceneObject* brush = new Circle(glm::identity<glm::mat4>(), glm::vec3(1, 0, 0));
+	SceneObject* brush = new Circle(glm::identity<glm::mat4>(), glm::vec3(1.f, 0.f, 0.f));
 	float brushSize = 0.1f;
 	glm::vec3 brushColor = glm::vec3(0.f, 0.f, 0.f);
 
@@ -78,6 +78,7 @@ protected:
 	int nextImageSize = 10;
 
 	const glm::u64vec4 CalculateBoundingBox() const;
+	inline glm::vec2 ProjectPointToLine(const glm::vec2& lineOrigin, const glm::vec2& lineDirection, const glm::vec2& point) const;
 	void DrawLine();
 
 	// Shader

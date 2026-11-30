@@ -20,6 +20,8 @@ public:
 
 	~Camera() {}
 
+	inline glm::vec2 GetRelativeSize() const { return this->relativeSize; }
+
 	inline float GetRelativeWidth() const { return this->relativeSize.x; }
 
 	inline float GetRelativeHeight() const { return this->relativeSize.y; }
