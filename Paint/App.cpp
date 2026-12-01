@@ -62,14 +62,20 @@ void App::CleanTextures() const
 	glDeleteSamplers(1, &samplerID);
 }
 
+void App::InitCanvas()
+{
+	canvas = new Canvas(
+		//glm::scale(glm::vec3(0.5f, 0.5f, 1.f))
+		glm::identity<glm::mat4>()
+		, imageSize, imageSize, glm::vec3(1.f));
+}
+
 void App::InitObjects()
 {
 	objects.clear();
 
-	canvas = new Canvas(
-		//glm::scale(glm::vec3(0.5f, 0.5f, 1.f))
-		glm::identity<glm::mat4>()
-		,imageSize, imageSize, glm::vec3(1.f));
+	InitCanvas();
+
 	objects.push_back(canvas);
 }
 
@@ -162,14 +168,23 @@ void App::KeyboardDown(const SDL_KeyboardEvent& key)
 {
 	if (key.repeat == 0)
 	{
+		if (key.keysym.sym == SDLK_l)
+		{
+			std::vector<std::shared_ptr<glm::vec3>> data = *ImageHandler::LoadBMP(fileName).get();
+
+			canvas->LoadData(data);
+
+			imageSize = static_cast<int>(canvas->GetBounds().x);
+			nextImageSize = imageSize;
+		}
 		if (key.keysym.sym == SDLK_s)
 		{
 			std::vector<std::shared_ptr<glm::vec3>> data;
 
-			for (SceneObject* object : objects)
-				data.push_back(std::make_unique<glm::vec3>(object->GetColor()));
+			for (glm::vec3 object : canvas->GetColors())
+				data.push_back(std::make_shared<glm::vec3>(object));
 
-			ImageHandler::SaveBMP("image.bmp", data);
+			ImageHandler::SaveBMP(fileName, data);
 		}
 		if (key.keysym.sym == SDLK_F5 && key.keysym.mod & KMOD_CTRL)
 		{

@@ -3,6 +3,7 @@
 #define GLM_ENABLE_EXPERIMENTAL
 #include <glm/gtx/transform.hpp>
 #include <vector>
+#include <iostream>
 #include "Square.hpp"
 
 class Canvas : public Square
@@ -46,10 +47,14 @@ public:
 	Canvas(const glm::mat4& transform, const size_t rows, const size_t cols, const glm::vec3& color) : Square(transform, color)
 	{
 		this->bounds = glm::u64vec2(cols, rows);
-		this->colors = std::vector<glm::vec3>(Index(rows, cols), color);
+		this->colors = std::vector<glm::vec3>(rows * cols, color);
 	}
 
 	~Canvas() override = default;
+
+	inline glm::u64vec2 GetBounds() const { return this->bounds; }
+
+	inline std::vector<glm::vec3> GetColors() const { return this->colors; }
 
 	inline void SetColor(const size_t row, const size_t col, const glm::vec3& color, const float strength)
 	{
@@ -119,5 +124,23 @@ public:
 				}
 			}
 		}
+	}
+
+	void LoadData(const std::vector<std::shared_ptr<glm::vec3>>& data)
+	{
+		size_t dataSize = data.size();
+		size_t sideLength = static_cast<size_t>(sqrt(dataSize));
+
+		if (sideLength * sideLength != dataSize)
+		{
+			std::cerr << "The data is corrupted!" << std::endl;
+			exit(1);
+		}
+
+		this->bounds = glm::vec2(sideLength, sideLength);
+		this->colors.clear();
+
+		for (const std::shared_ptr<glm::vec3> colorPtr : data)
+			colors.push_back(*colorPtr.get());
 	}
 };

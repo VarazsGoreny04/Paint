@@ -71,6 +71,8 @@ protected:
 	glm::vec2 mousePosition = glm::vec2(0.f, 0.f);
 	glm::vec2 prevMousePosition = glm::vec2(0.f, 0.f);
 
+	const char* fileName = "image.bmp";
+
 	int imageSize = 10;
 	int nextImageSize = 10;
 
@@ -94,6 +96,7 @@ protected:
 
 	void InitGeometry();
 	void CleanGeometry();
+	void InitCanvas();
 	void InitObjects();
 	void CleanObjects();
 
