@@ -66,7 +66,10 @@ void App::InitObjects()
 {
 	objects.clear();
 
-	canvas = new Canvas(/*glm::scale(glm::vec3(0.5f, 0.5f, 1.f))*/ glm::identity<glm::mat4>(), imageSize, imageSize, glm::vec3(1.f));
+	canvas = new Canvas(
+		//glm::scale(glm::vec3(0.5f, 0.5f, 1.f))
+		glm::identity<glm::mat4>()
+		,imageSize, imageSize, glm::vec3(1.f));
 	objects.push_back(canvas);
 }
 
