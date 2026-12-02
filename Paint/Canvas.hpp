@@ -33,7 +33,7 @@ protected:
 		const glm::vec2 xLUIndices = CoordinatesToIndices(bounds, worldInverse, xLU);
 		const glm::vec2 yLUIndices = CoordinatesToIndices(bounds, worldInverse, yLU);
 
-		return glm::clamp(glm::u64vec4(xLUIndices, yLUIndices), glm::u64vec4(0ull), glm::u64vec4(bounds.x, bounds.x, bounds.y, bounds.y) - 1ull);
+		return glm::u64vec4(glm::clamp(glm::vec4(xLUIndices, yLUIndices), glm::vec4(0.f), glm::vec4(bounds.x, bounds.x, bounds.y, bounds.y) - 1.f));
 	}
 
 	static glm::vec2 ProjectPointToLine(const glm::vec2& lineOrigin, const glm::vec2& normalizedLineDirection, const glm::vec2& point)
@@ -132,10 +132,7 @@ public:
 		size_t sideLength = static_cast<size_t>(sqrt(dataSize));
 
 		if (sideLength * sideLength != dataSize)
-		{
-			std::cerr << "The data is corrupted!" << std::endl;
-			exit(1);
-		}
+			throw std::exception("The data is corrupted!");
 
 		this->bounds = glm::vec2(sideLength, sideLength);
 		this->colors.clear();

@@ -71,14 +71,16 @@ protected:
 	glm::vec2 mousePosition = glm::vec2(0.f, 0.f);
 	glm::vec2 prevMousePosition = glm::vec2(0.f, 0.f);
 
-	const char* fileName = "image.bmp";
+	char fileName[100] = "image";
+	int fileNumber = 0;
+	const char* fileExtension = ".bmp";
 
-	int imageSize = 10;
-	int nextImageSize = 10;
+	int imageSize = 30;
+	int nextImageSize = imageSize;
 
 	Canvas* canvas = nullptr;
 	SceneObject* brush = new Circle(glm::identity<glm::mat4>(), glm::vec3(1.f, 0.f, 0.f));
-	float brushSize = 0.1f;
+	float brushSize = 0.02f;
 	glm::vec3 brushColor = glm::vec3(0.f, 0.f, 0.f);
 
 	// Shader

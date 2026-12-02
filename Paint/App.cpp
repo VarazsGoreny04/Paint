@@ -64,10 +64,7 @@ void App::CleanTextures() const
 
 void App::InitCanvas()
 {
-	canvas = new Canvas(
-		//glm::scale(glm::vec3(0.5f, 0.5f, 1.f))
-		glm::identity<glm::mat4>()
-		, imageSize, imageSize, glm::vec3(1.f));
+	canvas = new Canvas(glm::scale(glm::vec3(0.8f, 0.8f, 1.f)), imageSize, imageSize, glm::vec3(1.f));
 }
 
 void App::InitObjects()
@@ -140,7 +137,7 @@ void App::Render()
 		InitObjects();
 	}
 
-	brush->Render(programID, glm::translate(glm::vec3(mousePosition, 0.f)) * glm::scale(glm::vec3(brushSize, brushSize, 1.f)));
+	brush->Render(programID, glm::translate(glm::vec3(mousePosition, 0.f)) * glm::scale(glm::vec3(brushSize * 2, brushSize * 2, 1.f)));
 
 	for (const SceneObject* object : objects)
 		object->Render(programID);
@@ -157,9 +154,84 @@ void App::RenderGUI()
 {
 	if (ImGui::Begin("Variables"))
 	{
-		ImGui::SliderInt("Side length", &nextImageSize, 1, 100);
-		ImGui::SliderFloat("Brush size", &brushSize, 0.05f, 1.f);
-		ImGui::ColorEdit3("Color picker", &brushColor.x);
+		if (ImGui::CollapsingHeader("Image properties", ImGuiTreeNodeFlags_DefaultOpen))
+		{
+			ImGui::Text("Image size");
+			ImGui::SliderInt("##image_size", &nextImageSize, 1, 50);
+		}
+
+		ImGui::Text("");
+		if (ImGui::CollapsingHeader("Brush properties", ImGuiTreeNodeFlags_DefaultOpen))
+		{
+			ImGui::Text("Brush size");
+			ImGui::SliderFloat("##brush_size", &brushSize, 0.01f, 0.5f);
+
+			ImGui::Text("\nBrush color");
+			{
+				if (ImGui::ColorButton("Black brush", ImVec4(0.f, 0.f, 0.f, 1.f)))
+					brushColor = glm::vec3(0.f, 0.f, 0.f);
+				ImGui::SameLine();
+				if (ImGui::ColorButton("White brush", ImVec4(1.f, 1.f, 1.f, 1.f)))
+					brushColor = glm::vec3(1.f, 1.f, 1.f);
+			}
+		}
+
+		ImGui::Text("");
+		if (ImGui::CollapsingHeader("File properties", ImGuiTreeNodeFlags_DefaultOpen))
+		{
+			ImGui::Text("File name");
+			ImGui::InputText("##file_name", fileName, sizeof(fileName));
+
+			ImGui::Text("\nFile number");
+			{
+				ImGui::Text("Current file number: %d", fileNumber);
+
+				if (ImGui::BeginTable("file_number_table", 3, ImGuiTableFlags_SizingFixedFit))
+				{
+					ImGui::TableNextColumn();
+					if (ImGui::Button("7"))
+						fileNumber = 7;
+					ImGui::TableNextColumn();
+					if (ImGui::Button("8"))
+						fileNumber = 8;
+					ImGui::TableNextColumn();
+					if (ImGui::Button("9"))
+						fileNumber = 9;
+
+					ImGui::TableNextRow();
+
+					ImGui::TableNextColumn();
+					if (ImGui::Button("4"))
+						fileNumber = 4;
+					ImGui::TableNextColumn();
+					if (ImGui::Button("5"))
+						fileNumber = 5;
+					ImGui::TableNextColumn();
+					if (ImGui::Button("6"))
+						fileNumber = 6;
+
+					ImGui::TableNextRow();
+
+					ImGui::TableNextColumn();
+					if (ImGui::Button("1"))
+						fileNumber = 1;
+					ImGui::TableNextColumn();
+					if (ImGui::Button("2"))
+						fileNumber = 2;
+					ImGui::TableNextColumn();
+					if (ImGui::Button("3"))
+						fileNumber = 3;
+
+					ImGui::TableNextRow();
+
+					ImGui::TableSetColumnIndex(1);
+					if (ImGui::Button("0"))
+						fileNumber = 0;
+				}
+				ImGui::EndTable();
+
+			}
+		}
 	}
 	ImGui::End();
 }
@@ -170,9 +242,18 @@ void App::KeyboardDown(const SDL_KeyboardEvent& key)
 	{
 		if (key.keysym.sym == SDLK_l)
 		{
-			std::vector<std::shared_ptr<glm::vec3>> data = *ImageHandler::LoadBMP(fileName).get();
+			std::string file = std::string(fileName).append("_").append(std::to_string(fileNumber)).append(fileExtension);
 
-			canvas->LoadData(data);
+			try
+			{
+				std::vector<std::shared_ptr<glm::vec3>> data = *ImageHandler::LoadBMP(file.c_str()).get();
+
+				canvas->LoadData(data);
+			}
+			catch (const std::exception& e)
+			{
+				std::cerr << e.what() << std::endl;
+			}
 
 			imageSize = static_cast<int>(canvas->GetBounds().x);
 			nextImageSize = imageSize;
@@ -184,7 +265,16 @@ void App::KeyboardDown(const SDL_KeyboardEvent& key)
 			for (glm::vec3 object : canvas->GetColors())
 				data.push_back(std::make_shared<glm::vec3>(object));
 
-			ImageHandler::SaveBMP(fileName, data);
+			std::string file = std::string(fileName).append("_").append(std::to_string(fileNumber)).append(fileExtension);
+
+			try
+			{
+				ImageHandler::SaveBMP(file.c_str(), data);
+			}
+			catch (const std::exception& e)
+			{
+				std::cerr << e.what() << std::endl;
+			}
 		}
 		if (key.keysym.sym == SDLK_F5 && key.keysym.mod & KMOD_CTRL)
 		{

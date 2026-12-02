@@ -73,8 +73,7 @@ private:
 				header.colorTableSize != test.colorTableSize ||
 				header.importantColors != test.importantColors)
 			{
-				std::cerr << "The file is corrupted!" << std::endl;
-				exit(1);
+				throw std::exception("The file is corrupted!");
 			}
 
 			return header;
@@ -125,10 +124,7 @@ private:
 			BITMAPFILEHEADER test(0, 0);
 
 			if (header.BM != test.BM || header.zero != test.zero || header.start < test.start || header.size <= test.size)
-			{
-				std::cerr << "The file is corrupted!" << std::endl;
-				exit(1);
-			}
+				throw std::exception("The file is corrupted!");
 
 			return header;
 		}
@@ -195,10 +191,7 @@ public:
 		std::ifstream file(fileName, std::ios_base::binary);
 
 		if (!file.is_open())
-		{
-			std::cerr << "Error opening the file! (" << fileName << ")" << std::endl;
-			exit(1);
-		}
+			throw std::exception(std::string("Error opening the file! (").append(fileName).append(")").c_str());
 
 		BITMAPFILEHEADER bmpFH = BITMAPFILEHEADER::Read(file);
 		BITMAPINFOHEADER bmpIH = BITMAPINFOHEADER::Read(file);
@@ -209,10 +202,7 @@ public:
 		file >> line;
 
 		if (!line.empty())
-		{
-			std::cerr << "Something went wrong while reading the file! (" << fileName << ")" << std::endl;
-			exit(1);
-		}
+			throw std::exception(std::string("Something went wrong while reading the file! (").append(fileName).append(")").c_str());
 
 		file.close();
 
@@ -225,18 +215,12 @@ public:
 		size_t sideLength = static_cast<size_t>(sqrt(dataSize));
 
 		if (sideLength * sideLength != dataSize)
-		{
-			std::cerr << "The data is corrupted!" << std::endl;
-			exit(1);
-		}
+			throw std::exception("The data is corrupted!");
 
 		std::ofstream file(fileName, std::ios_base::binary);
 
 		if (!file.is_open())
-		{
-			std::cerr << "Error opening the file! (" << fileName << ")" << std::endl;
-			exit(1);
-		}
+			throw std::exception(std::string("Error opening the file! (").append(fileName).append(")").c_str());
 
 		BITMAPINFOHEADER bmpIH(sideLength);
 		BITMAPFILEHEADER bmpFH(dataSize, bmpIH.size);
