@@ -30,8 +30,8 @@ void App::SetupDebugCallback()
 void App::InitShaders()
 {
 	programID = glCreateProgram();
-	AttachShader(programID, GL_VERTEX_SHADER, "../Shaders/Vert.vert");
-	AttachShader(programID, GL_FRAGMENT_SHADER, "../Shaders/Frag.frag");
+	AttachShader(programID, GL_VERTEX_SHADER, "Vert.vert");
+	AttachShader(programID, GL_FRAGMENT_SHADER, "Frag.frag");
 	LinkProgram(programID);
 }
 
@@ -169,6 +169,20 @@ void App::RenderGUI()
 {
 	if (ImGui::Begin("Variables"))
 	{
+		if (ImGui::CollapsingHeader("Tutorial"))
+		{
+			ImGui::Text(
+				"- Use default image and brush properties\n"
+				"- File properties:\n"
+				"  1. Write your name as file name\n"
+				"  2. Choose a file number\n"
+				"  3. Draw the chosen file number\n"
+				"  4. Save by pressing the 'S' key\n"
+				"\n(You can save with 'S' and load with 'L')\n"
+			);
+		}
+
+		ImGui::Text("");
 		if (ImGui::CollapsingHeader("Image properties", ImGuiTreeNodeFlags_DefaultOpen))
 		{
 			ImGui::Text("Image size");
@@ -183,7 +197,7 @@ void App::RenderGUI()
 		if (ImGui::CollapsingHeader("Brush properties", ImGuiTreeNodeFlags_DefaultOpen))
 		{
 			ImGui::Text("Brush size");
-			ImGui::SliderFloat("##brush_size", &brushSize, 0.01f, 0.5f);
+			ImGui::SliderFloat("##brush_size", &brushSize, 0.01f, 0.2f);
 
 			ImGui::Text("\nBrush color");
 			{

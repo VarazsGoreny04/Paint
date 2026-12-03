@@ -14,10 +14,10 @@
 #include <SDL2/SDL_opengl.h>
 
 // Utils
-#include "../Camera.hpp"
 #include "../includes/GLUtils.hpp"
 
 // Mine
+#include "Camera.hpp"
 #include "SceneObject.hpp"
 #include "Circle.hpp"
 #include "Canvas.hpp"
@@ -80,7 +80,7 @@ protected:
 
 	Canvas* canvas = nullptr;
 	SceneObject* brush = new Circle(glm::identity<glm::mat4>(), glm::vec3(1.f, 0.f, 0.f));
-	float brushSize = 0.02f;
+	float brushSize = 0.05f;
 	glm::vec3 brushColor = glm::vec3(0.f, 0.f, 0.f);
 
 	// Shader
