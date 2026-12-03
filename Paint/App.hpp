@@ -99,6 +99,8 @@ protected:
 	void InitGeometry();
 	void CleanGeometry();
 	void InitCanvas();
+	void CleanCanvas();
+	void RefreshCanvas();
 	void InitObjects();
 	void CleanObjects();
 

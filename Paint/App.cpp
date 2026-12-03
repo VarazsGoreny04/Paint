@@ -67,19 +67,29 @@ void App::InitCanvas()
 	canvas = new Canvas(glm::scale(glm::vec3(0.8f, 0.8f, 1.f)), imageSize, imageSize, glm::vec3(1.f));
 }
 
+void App::CleanCanvas()
+{
+	if (canvas)
+		delete canvas;
+}
+
+void App::RefreshCanvas()
+{
+	CleanCanvas();
+	InitCanvas();
+}
+
 void App::InitObjects()
 {
-	objects.clear();
 
-	InitCanvas();
-
-	objects.push_back(canvas);
 }
 
 void App::CleanObjects()
 {
 	for (const SceneObject* object : objects)
 		delete object;
+
+	objects.clear();
 }
 
 bool App::Init()
@@ -91,6 +101,8 @@ bool App::Init()
 	InitShaders();
 	InitGeometry();
 	InitTextures();
+
+	InitCanvas();
 	InitObjects();
 
 	glEnable(GL_CULL_FACE);
@@ -103,6 +115,7 @@ bool App::Init()
 
 void App::Clean()
 {
+	CleanCanvas();
 	CleanObjects();
 	CleanShaders();
 	CleanGeometry();
@@ -134,10 +147,12 @@ void App::Render()
 	{
 		imageSize = nextImageSize;
 
-		InitObjects();
+		RefreshCanvas();
 	}
 
 	brush->Render(programID, glm::translate(glm::vec3(mousePosition, 0.f)) * glm::scale(glm::vec3(brushSize * 2, brushSize * 2, 1.f)));
+	
+	canvas->Render(programID);
 
 	for (const SceneObject* object : objects)
 		object->Render(programID);
@@ -158,6 +173,10 @@ void App::RenderGUI()
 		{
 			ImGui::Text("Image size");
 			ImGui::SliderInt("##image_size", &nextImageSize, 1, 50);
+
+			ImGui::Text("\nClear image");
+			if (ImGui::Button("Clear"))
+				RefreshCanvas();
 		}
 
 		ImGui::Text("");
