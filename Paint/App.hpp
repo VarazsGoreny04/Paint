@@ -79,9 +79,15 @@ protected:
 	int nextImageSize = imageSize;
 
 	Canvas* canvas = nullptr;
-	SceneObject* brush = new Circle(glm::identity<glm::mat4>(), glm::vec3(1.f, 0.f, 0.f));
+	SceneObject* brush = nullptr;
 	float brushSize = 0.05f;
 	glm::vec3 brushColor = glm::vec3(0.f, 0.f, 0.f);
+
+	void InitCanvas();
+	void CleanCanvas();
+	void RefreshCanvas();
+	void InitBrush();
+	void CleanBrush();
 
 	// Shader
 
@@ -98,9 +104,6 @@ protected:
 
 	void InitGeometry();
 	void CleanGeometry();
-	void InitCanvas();
-	void CleanCanvas();
-	void RefreshCanvas();
 	void InitObjects();
 	void CleanObjects();
 

@@ -69,14 +69,23 @@ void App::InitCanvas()
 
 void App::CleanCanvas()
 {
-	if (canvas)
-		delete canvas;
+	delete canvas;
 }
 
 void App::RefreshCanvas()
 {
 	CleanCanvas();
 	InitCanvas();
+}
+
+void App::InitBrush()
+{
+	brush = new Circle(glm::identity<glm::mat4>(), glm::vec3(1.f, 0.f, 0.f));
+}
+
+void App::CleanBrush()
+{
+	delete brush;
 }
 
 void App::InitObjects()
@@ -102,6 +111,7 @@ bool App::Init()
 	InitGeometry();
 	InitTextures();
 
+	InitBrush();
 	InitCanvas();
 	InitObjects();
 
@@ -115,8 +125,10 @@ bool App::Init()
 
 void App::Clean()
 {
+	CleanBrush();
 	CleanCanvas();
 	CleanObjects();
+
 	CleanShaders();
 	CleanGeometry();
 	CleanTextures();
