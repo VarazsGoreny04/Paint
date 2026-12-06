@@ -129,28 +129,29 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="..\includes\GLUtils.cpp" />
-    <ClCompile Include="..\includes\SDL_GLDebugMessageCallback.cpp" />
-    <ClCompile Include="App.cpp" />
+    <ClCompile Include="Includes\GLUtils.cpp" />
+    <ClCompile Include="Includes\SDL_GLDebugMessageCallback.cpp" />
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="..\includes\GLUtils.hpp" />
-    <ClInclude Include="..\includes\SDL_GLDebugMessageCallback.hpp" />
     <ClInclude Include="App.hpp" />
     <ClInclude Include="Camera.hpp" />
     <ClInclude Include="Circle.hpp" />
     <ClInclude Include="ImageHandler.hpp" />
     <ClInclude Include="Canvas.hpp" />
+    <ClInclude Include="Includes\GLUtils.hpp" />
+    <ClInclude Include="Includes\SDL_GLDebugMessageCallback.hpp" />
     <ClInclude Include="SceneObject.hpp" />
     <ClInclude Include="Square.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <CopyFileToFolders Include="Frag.frag">
+    <CopyFileToFolders Include="Shaders\Frag.frag">
       <FileType>Document</FileType>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/Shaders</DestinationFolders>
     </CopyFileToFolders>
-    <CopyFileToFolders Include="Vert.vert">
+    <CopyFileToFolders Include="Shaders\Vert.vert">
       <FileType>Document</FileType>
+      <DestinationFolders Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)/Shaders</DestinationFolders>
     </CopyFileToFolders>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />

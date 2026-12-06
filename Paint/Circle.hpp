@@ -1,7 +1,7 @@
 #pragma once
 
 #include <glm/gtc/type_ptr.hpp>
-#include "../includes/GLUtils.hpp"
+#include "Includes/GLUtils.hpp"
 #include "SceneObject.hpp"
 
 static MeshObject<Vertex> CircleMesh = {
