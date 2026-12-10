@@ -206,12 +206,12 @@ public:
 			RefreshCanvas();
 		}
 
-		brush->Render(programID, glm::translate(glm::vec3(mousePosition, 0.f)) * glm::scale(glm::vec3(brushSize * 2, brushSize * 2, 1.f)));
+		brush->Render(glm::translate(glm::vec3(mousePosition, 0.f)) * glm::scale(glm::vec3(brushSize * 2, brushSize * 2, 1.f)));
 
-		canvas->Render(programID);
+		canvas->Render();
 
 		for (const SceneObject* object : objects)
-			object->Render(programID);
+			object->Render();
 
 		glBindTextureUnit(0, 0);
 		glBindSampler(0, 0);

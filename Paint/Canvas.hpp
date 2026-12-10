@@ -62,7 +62,7 @@ public:
 		matrixColor = matrixColor * (1.f - strength) + color * strength;
 	}
 
-	void Render(const GLuint& programID) const override
+	void Render() const override
 	{
 		const glm::mat4 temp = this->transform * glm::scale(glm::vec3(2.f / glm::vec2(this->bounds), 1.f));
 
@@ -71,9 +71,9 @@ public:
 		{
 			for (size_t x = 0; x < this->bounds.x; ++x)
 			{
-				glProgramUniform3fv(programID, ul(programID, "color"), 1, glm::value_ptr(this->colors[i]));
 				SceneObject::DrawObject(
 					this->oglObject,
+					this->colors[i],
 					glm::translate(glm::vec3(IndicesToCoordinates(this->bounds, this->transform, glm::vec2(x, y)), 0.f)) * temp
 				);
 
@@ -82,7 +82,7 @@ public:
 		}
 	}
 
-	void Render(const GLuint& programID, const glm::mat4 transform) const override
+	void Render(const glm::mat4& transform) const override
 	{
 		const glm::mat4 temp = transform * this->transform * glm::scale(glm::vec3(2.f / glm::vec2(this->bounds), 1.f));
 
@@ -91,9 +91,9 @@ public:
 		{
 			for (size_t x = 0; x < this->bounds.x; ++x)
 			{
-				glProgramUniform3fv(programID, ul(programID, "color"), 1, glm::value_ptr(this->colors[i]));
 				SceneObject::DrawObject(
 					this->oglObject,
+					this->colors[i],
 					glm::translate(glm::vec3(IndicesToCoordinates(this->bounds, this->transform, glm::vec2(x, y)), 0.f)) * temp
 				);
 

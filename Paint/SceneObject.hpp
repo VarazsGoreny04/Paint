@@ -21,7 +21,8 @@ protected:
 
 	inline static glm::vec2 ReverseTransform(glm::vec2& point, glm::mat4& transform) { return glm::inverse(transform) * glm::vec4(point, 0.f, 0.f); }
 
-	static void DrawObject(const OGLObject& obj, const glm::mat4& world) {
+	static void DrawObject(const OGLObject& obj, const glm::vec3& color, const glm::mat4& world) {
+		glUniform3fv(ul("color"), 1, glm::value_ptr(color));
 		glUniformMatrix4fv(ul("world"), 1, GL_FALSE, glm::value_ptr(world));
 		glUniformMatrix4fv(ul("worldIT"), 1, GL_FALSE, glm::value_ptr(glm::transpose(glm::inverse(world))));
 		glBindVertexArray(obj.vaoID);
@@ -64,15 +65,13 @@ public:
 
 	virtual bool IsHit(glm::vec2& point) = 0;
 
-	virtual void Render(const GLuint& programID) const
+	virtual inline void Render() const
 	{
-		glProgramUniform3fv(programID, ul(programID, "color"), 1, glm::value_ptr(this->color));
-		SceneObject::DrawObject(this->oglObject, this->transform);
+		SceneObject::DrawObject(this->oglObject, this->color, this->transform);
 	}
 
-	virtual void Render(const GLuint& programID, const glm::mat4 transform) const
+	virtual inline void Render(const glm::mat4& transform) const
 	{
-		glProgramUniform3fv(programID, ul(programID, "color"), 1, glm::value_ptr(this->color));
-		SceneObject::DrawObject(this->oglObject, transform * this->transform);
+		SceneObject::DrawObject(this->oglObject, this->color, transform * this->transform);
 	}
 };
