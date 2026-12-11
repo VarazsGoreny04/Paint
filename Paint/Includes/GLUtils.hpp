@@ -49,7 +49,7 @@ struct ImageRGBA
 		width = _width;
 		height = _height;
 
-		texelData.resize(width * height);
+		texelData.resize(static_cast<size_t>(width) * height);
 
 		return !texelData.empty();
 	}
@@ -66,20 +66,11 @@ struct ImageRGBA
 		return !texelData.empty();
 	}
 
-	TexelRGBA GetTexel(unsigned int x, unsigned int y) const
-	{
-		return texelData[y * width + x];
-	}
+	inline TexelRGBA GetTexel(unsigned int x, unsigned int y) const { return texelData[static_cast<size_t>(y) * width + x]; }
 
-	void SetTexel(unsigned int x, unsigned int y, const TexelRGBA& texel)
-	{
-		texelData[y * width + x] = texel;
-	}
+	inline void SetTexel(unsigned int x, unsigned int y, const TexelRGBA& texel) { texelData[static_cast<size_t>(y) * width + x] = texel; }
 
-	const TexelRGBA* data() const
-	{
-		return texelData.data();
-	}
+	inline const TexelRGBA* data() const { return texelData.data(); }
 };
 
 template<typename VertexT>
@@ -112,12 +103,10 @@ GLuint AttachShader(const GLuint programID, GLenum shaderType, const std::filesy
 GLuint AttachShaderCode(const GLuint programID, GLenum shaderType, std::string_view shaderCode);
 void LinkProgram(const GLuint programID, bool OwnShaders = true);
 
-
 template <typename VertexT>
 [[nodiscard]] OGLObject CreateGLObjectFromMesh(const MeshObject<VertexT>& mesh, std::initializer_list<VertexAttributeDescriptor> vertexAttrDescList)
 {
 	OGLObject meshGPU = { 0 };
-
 
 	// hozzunk létre egy új VBO erőforrás nevet
 	glCreateBuffers(1, &meshGPU.vboID);
@@ -175,6 +164,7 @@ inline GLint ul(GLuint programID, const GLchar* uniformName) noexcept
 // ehhez a programnak használatban kell lennie:
 inline GLint ul(const GLchar* uniformName) noexcept
 {
-	GLint prog; glGetIntegerv(GL_CURRENT_PROGRAM, &prog);
+	GLint prog;
+	glGetIntegerv(GL_CURRENT_PROGRAM, &prog);
 	return ul(prog, uniformName);
 }

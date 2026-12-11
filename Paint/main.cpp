@@ -110,7 +110,7 @@ static void OpenGLVersion(SDL_Window* win, SDL_GLContext* context)
 	}
 
 	std::stringstream window_title;
-	window_title << "OpenGL " << glVersion[0] << "." << glVersion[1];
+	window_title << SDL_GetWindowTitle(win) << " - OpenGL " << glVersion[0] << "." << glVersion[1];
 	SDL_SetWindowTitle(win, window_title.str().c_str());
 }
 

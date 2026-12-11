@@ -14,7 +14,7 @@ Az http://www.opengl-tutorial.org/ oldal alapján.
 
 */
 
-static void loadShaderCode(std::string& shaderCode, const std::filesystem::path& _fileName)
+static void LoadShaderCode(std::string& shaderCode, const std::filesystem::path& _fileName)
 {
 	// shaderkod betoltese _fileName fajlbol
 	shaderCode = "";
@@ -23,18 +23,19 @@ static void loadShaderCode(std::string& shaderCode, const std::filesystem::path&
 	std::ifstream shaderStream(_fileName);
 	if (!shaderStream.is_open())
 	{
-		SDL_LogMessage(SDL_LOG_CATEGORY_ERROR,
+		SDL_LogMessage(
+			SDL_LOG_CATEGORY_ERROR,
 			SDL_LOG_PRIORITY_ERROR,
-			"Error while opening shader code file %s!", _fileName.string().c_str());
+			"Error while opening shader code file %s!", _fileName.string().c_str()
+		);
+
 		return;
 	}
 
 	// file tartalmanak betoltese a shaderCode string-be
 	std::string line = "";
 	while (std::getline(shaderStream, line))
-	{
 		shaderCode += line + "\n";
-	}
 
 	shaderStream.close();
 }
@@ -43,7 +44,7 @@ GLuint AttachShader(const GLuint programID, GLenum shaderType, const std::filesy
 {
 	// shaderkod betoltese _fileName fajlbol
 	std::string shaderCode;
-	loadShaderCode(shaderCode, _fileName);
+	LoadShaderCode(shaderCode, _fileName);
 
 	return AttachShaderCode(programID, shaderType, shaderCode);
 }
@@ -52,9 +53,12 @@ GLuint AttachShaderCode(const GLuint programID, GLenum shaderType, std::string_v
 {
 	if (programID == 0)
 	{
-		SDL_LogMessage(SDL_LOG_CATEGORY_ERROR,
+		SDL_LogMessage(
+			SDL_LOG_CATEGORY_ERROR,
 			SDL_LOG_PRIORITY_ERROR,
-			"Program needs to be inited before loading!");
+			"Program needs to be inited before loading!"
+		);
+
 		return 0;
 	}
 
@@ -84,9 +88,11 @@ GLuint AttachShaderCode(const GLuint programID, GLenum shaderType, std::string_v
 		std::string ErrorMessage(infoLogLength, '\0');
 		glGetShaderInfoLog(shaderID, infoLogLength, NULL, ErrorMessage.data());
 
-		SDL_LogMessage(SDL_LOG_CATEGORY_ERROR,
+		SDL_LogMessage(
+			SDL_LOG_CATEGORY_ERROR,
 			(result) ? SDL_LOG_PRIORITY_WARN : SDL_LOG_PRIORITY_ERROR,
-			"[glCompileShader]: %s", ErrorMessage.data());
+			"[glCompileShader]: %s", ErrorMessage.data()
+		);
 	}
 
 	// shader hozzarendelese a programhoz
@@ -110,9 +116,12 @@ void LinkProgram(const GLuint programID, bool OwnShaders)
 	{
 		std::string ErrorMessage(infoLogLength, '\0');
 		glGetProgramInfoLog(programID, infoLogLength, nullptr, ErrorMessage.data());
-		SDL_LogMessage(SDL_LOG_CATEGORY_ERROR,
-			(result) ? SDL_LOG_PRIORITY_WARN : SDL_LOG_PRIORITY_ERROR,
-			"[glLinkProgram]: %s", ErrorMessage.data());
+
+		SDL_LogMessage(
+			SDL_LOG_CATEGORY_ERROR,
+			result ? SDL_LOG_PRIORITY_WARN : SDL_LOG_PRIORITY_ERROR,
+			"[glLinkProgram]: %s", ErrorMessage.data()
+		);
 	}
 
 	// Ebben az esetben a program objektumhoz tartozik a shader objektum.
@@ -131,29 +140,22 @@ void LinkProgram(const GLuint programID, bool OwnShaders)
 
 		// ... es "toroljuk" oket
 		for (GLuint shader : shaders)
-		{
 			glDeleteShader(shader);
-		}
 	}
 }
 
-static inline ImageRGBA::TexelRGBA* get_image_row(ImageRGBA& image, int rowIndex)
-{
-	int index = rowIndex * image.width;
-	return &image.texelData[index];
-}
+static inline ImageRGBA::TexelRGBA* GetImageRow(ImageRGBA& image, size_t rowIndex) { return &image.texelData[rowIndex * image.width]; }
 
-static void invert_image_RGBA(ImageRGBA& image)
+static void InvertImageRGBA(ImageRGBA& image)
 {
 	int height_div_2 = image.height / 2;
 
-
-	for (int index = 0; index < height_div_2; index++)
+	for (size_t index = 0; index < height_div_2; ++index)
 	{
-		std::uint32_t* lower_data = reinterpret_cast<std::uint32_t*>(get_image_row(image, index));
-		std::uint32_t* higher_data = reinterpret_cast<std::uint32_t*>(get_image_row(image, image.height - 1 - index));
+		std::uint32_t* lower_data = reinterpret_cast<std::uint32_t*>(GetImageRow(image, index));
+		std::uint32_t* higher_data = reinterpret_cast<std::uint32_t*>(GetImageRow(image, image.height - 1ull - index));
 
-		for (unsigned int rowIndex = 0; rowIndex < image.width; rowIndex++)
+		for (size_t rowIndex = 0; rowIndex < image.width; ++rowIndex)
 		{
 			lower_data[rowIndex] ^= higher_data[rowIndex];
 			higher_data[rowIndex] ^= lower_data[rowIndex];
@@ -167,7 +169,8 @@ GLsizei NumberOfMIPLevels(const ImageRGBA& image)
 	GLsizei targetlevel = 1;
 	unsigned int index = std::max(image.width, image.height);
 
-	while (index >>= 1) ++targetlevel;
+	while (index >>= 1)
+		++targetlevel;
 
 	return targetlevel;
 }
@@ -180,9 +183,12 @@ GLsizei NumberOfMIPLevels(const ImageRGBA& image)
 	std::unique_ptr<SDL_Surface, decltype(&SDL_FreeSurface)> loaded_img(IMG_Load(fileName.string().c_str()), SDL_FreeSurface);
 	if (!loaded_img)
 	{
-		SDL_LogMessage(SDL_LOG_CATEGORY_ERROR,
+		SDL_LogMessage(
+			SDL_LOG_CATEGORY_ERROR,
 			SDL_LOG_PRIORITY_ERROR,
-			"[ImageFromFile] Error while loading image file: %s", fileName.string().c_str());
+			"[ImageFromFile] Error while loading image file: %s", fileName.string().c_str()
+		);
+
 		return img;
 	}
 
@@ -198,9 +204,12 @@ GLsizei NumberOfMIPLevels(const ImageRGBA& image)
 
 	if (!formattedSurf)
 	{
-		SDL_LogMessage(SDL_LOG_CATEGORY_ERROR,
+		SDL_LogMessage(
+			SDL_LOG_CATEGORY_ERROR,
 			SDL_LOG_PRIORITY_ERROR,
-			"[ImageFromFile] Error while processing texture");
+			"[ImageFromFile] Error while processing texture"
+		);
+
 		return img;
 	}
 
@@ -209,7 +218,8 @@ GLsizei NumberOfMIPLevels(const ImageRGBA& image)
 
 	// Áttérés SDL koordinátarendszerről ( (0,0) balfent ) OpenGL textúra-koordinátarendszerre ( (0,0) ballent )
 
-	if (needsFlip) invert_image_RGBA(img);
+	if (needsFlip)
+		InvertImageRGBA(img);
 
 	return img;
 }

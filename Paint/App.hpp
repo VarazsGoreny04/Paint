@@ -35,12 +35,6 @@ struct SUpdateInfo
 	float DeltaTimeInSec = 0.0f;
 };
 
-struct Intersection
-{
-	glm::vec2 uv;
-	float t;
-};
-
 class App
 {
 protected:

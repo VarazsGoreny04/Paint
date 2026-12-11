@@ -24,11 +24,11 @@
     <ClCompile Include="main.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="Includes\GLUtils.cpp">
-      <Filter>Source Files</Filter>
-    </ClCompile>
     <ClCompile Include="Includes\SDL_GLDebugMessageCallback.cpp">
-      <Filter>Source Files</Filter>
+      <Filter>GLUtils</Filter>
+    </ClCompile>
+    <ClCompile Include="Includes\GLUtils.cpp">
+      <Filter>GLUtils</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
@@ -53,11 +53,11 @@
     <ClInclude Include="Canvas.hpp">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="Includes\GLUtils.hpp">
-      <Filter>Header Files</Filter>
-    </ClInclude>
     <ClInclude Include="Includes\SDL_GLDebugMessageCallback.hpp">
-      <Filter>Header Files</Filter>
+      <Filter>GLUtils</Filter>
+    </ClInclude>
+    <ClInclude Include="Includes\GLUtils.hpp">
+      <Filter>GLUtils</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
